@@ -1,0 +1,9 @@
+{
+  "name": "GTA 6 慧眼车库与无剧透助手",
+  "short_name": "GTA6慧眼",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1117",
+  "theme_color": "#0f1117",
+  "icons": []
+}

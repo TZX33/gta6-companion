@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GTA6慧眼" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>GTA 6 慧眼助手 · 纯净图鉴 & 车库 & 技巧箱</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181b24;
+      --surface-2: #212634;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f5f9;
+      --muted: #949db0;
+      --accent: #ff5e9c;
+      --accent-2: #38bdf8;
+      --tier-s: #f59e0b;
+      --tier-a: #ec4899;
+      --tier-b: #38bdf8;
+      --tier-c: #64748b;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --safe-bottom: env(safe-area-inset-bottom, 12px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      padding-bottom: calc(74px + var(--safe-bottom));
+    }
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 17, 23, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .shield-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+    .progress-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .progress-bar-wrap {
+      flex: 1;
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .mini-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .mini-btn:active { opacity: 0.75; }
+
+    /* Controls */
+    .section-pad { padding: 12px 14px; }
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .search-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 16px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent-2); }
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .chip.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.45);
+      font-weight: 600;
+    }
+    .filter-subrow {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    select.compact-select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    /* Vehicle Card */
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .vcard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .vcard.owned { border-color: rgba(16, 185, 129, 0.45); }
+    .vcard-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .vthumb-wrap {
+      position: relative;
+      width: 96px;
+      height: 64px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #10131c;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vthumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .vthumb-zoom {
+      position: absolute;
+      right: 4px;
+      bottom: 3px;
+      background: rgba(0, 0, 0, 0.68);
+      color: #e2e8f0;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+    .vthumb-empty {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.2;
+      padding: 4px;
+    }
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(5, 7, 12, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .lightbox-img-wrap {
+      width: 100%;
+      max-width: 760px;
+      max-height: 70vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 70vh;
+      border-radius: 12px;
+      object-fit: contain;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+    }
+    .lightbox-caption {
+      width: 100%;
+      max-width: 500px;
+      margin-top: 14px;
+      text-align: center;
+    }
+    .vtitle {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.3;
+    }
+    .vmeta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .vreal {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+    .tier-badge {
+      flex-shrink: 0;
+      text-align: right;
+      padding: 4px 9px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .tier-S { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .tier-A { background: rgba(236, 72, 153, 0.16); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.4); }
+    .tier-B { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .tier-C { background: rgba(100, 116, 139, 0.18); color: #cbd5e1; border: 1px solid rgba(100, 116, 139, 0.35); }
+    .tier-Q { background: rgba(255, 255, 255, 0.05); color: var(--muted); border: 1px dashed var(--border); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 8px;
+      border-radius: 10px;
+    }
+    .stat-cell { text-align: center; }
+    .stat-lbl { font-size: 11px; color: var(--muted); }
+    .stat-val { font-size: 13px; font-weight: 700; margin-top: 2px; }
+    .stat-bar {
+      height: 4px;
+      background: var(--surface-2);
+      border-radius: 99px;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+    .stat-fill { height: 100%; background: var(--accent-2); border-radius: 99px; }
+
+    .info-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 9px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tracker-tag {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .price-peek {
+      font-size: 12px;
+      color: #93c5fd;
+      cursor: pointer;
+      text-decoration: underline dotted;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .act-btn {
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .act-btn.on-scan { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.5); color: #7dd3fc; }
+    .act-btn.on-own { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+    .act-btn.on-cmp { background: rgba(236, 72, 153, 0.18); border-color: rgba(236, 72, 153, 0.5); color: #f9a8d4; }
+
+    /* Compare Box */
+    .panel-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .cmp-table th, .cmp-table td {
+      padding: 7px 5px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .cmp-table th:first-child, .cmp-table td:first-child {
+      text-align: left;
+      color: var(--muted);
+      width: 68px;
+    }
+    .best-cell { color: #34d399; font-weight: 700; }
+
+    /* Tips / XHS Clipper */
+    .textarea-box {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      resize: vertical;
+      min-height: 82px;
+      font-family: inherit;
+    }
+    .primary-btn {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      width: 100%;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .spoiler-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 12px;
+    }
+    .spoiler-box summary {
+      color: #fbbf24;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(18, 21, 29, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding-bottom: var(--safe-bottom);
+    }
+    .bottom-nav-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .nav-tab {
+      padding: 10px 4px 8px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+    .nav-tab.active {
+      color: #fff;
+      font-weight: 700;
+    }
+    .nav-tab .nav-ico {
+      font-size: 18px;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .badge-dot {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 99px;
+      padding: 0 5px;
+      font-size: 11px;
+      margin-left: 3px;
+    }
+    .hidden { display: none !important; }
+    .note-input {
+      width: 100%;
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Status Bar -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand-title">
+          <span>🌴 GTA 6 慧眼</span>
+          <span class="shield-pill">无剧透 · 零坐标</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="mini-btn" onclick="openAddVehicleModal()">+ 补录新车</button>
+          <button class="mini-btn" onclick="openBackupModal()">备份/恢复</button>
+        </div>
+      </div>
+      <div class="progress-strip">
+        <span>WAiNK <strong id="scanCountTxt" style="color:#7dd3fc;">0</strong>/200</span>
+        <div class="progress-bar-wrap">
+          <div id="scanBarFill" class="progress-bar-fill" style="width:0%"></div>
+        </div>
+        <span>车库 <strong id="garageCountTxt" style="color:#6ee7b7;">0</strong> 台</span>
+      </div>
+    </header>
+
+    <!-- TAB 1: CATALOG -->
+    <main id="tab-catalog" class="section-pad">
+      <div class="search-box">
+        <input id="searchInput" class="search-input" type="search" placeholder="搜车名 / 品牌 / 现实原型（如 法拉利、Comet、皮卡）" oninput="renderCatalog()" />
+      </div>
+
+      <!-- Value Unit Filter Chips -->
+      <div class="chip-row" id="tierChips">
+        <button class="chip active" data-tier="ALL" onclick="setTierFilter('ALL')">全部档位</button>
+        <button class="chip" data-tier="S" onclick="setTierFilter('S')">S档 · $$$$</button>
+        <button class="chip" data-tier="A" onclick="setTierFilter('A')">A档 · $$$</button>
+        <button class="chip" data-tier="B" onclick="setTierFilter('B')">B档 · $$</button>
+        <button class="chip" data-tier="C" onclick="setTierFilter('C')">C档 · $</button>
+        <button class="chip" data-tier="UNSCANNED" onclick="setTierFilter('UNSCANNED')">待扫 WAiNK</button>
+      </div>
+
+      <div class="filter-subrow">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <select id="classSelect" class="compact-select" onchange="renderCatalog()">
+            <option value="ALL">全部车型类别</option>
+          </select>
+          <select id="scopeSelect" class="compact-select" onchange="renderCatalog()">
+            <option value="RATED">优先有实测属性 (68)</option>
+            <option value="ALL">全部街头载具 (324)</option>
+          </select>
+        </div>
+        <select id="sortSelect" class="compact-select" onchange="renderCatalog()">
+          <option value="tier">按价值单位排序</option>
+          <option value="overall">按综合性能排序</option>
+          <option value="speed">按速度排序</option>
+          <option value="handling">按操控排序</option>
+          <option value="strength">按坚固度排序</option>
+        </select>
+      </div>
+
+      <div id="catalogSummary" style="font-size:12px; color:var(--muted); margin-top:8px;"></div>
+      <div id="catalogList" class="card-list"></div>
+    </main>
+
+    <!-- TAB 2: GARAGE & COMPARE -->
+    <main id="tab-garage" class="section-pad hidden">
+      <div class="panel-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:14px;">⚖️ 双车 / 三车同台品鉴</strong>
+          <button class="mini-btn" onclick="clearCompare()">清空对比</button>
+        </div>
+        <div id="compareContainer" style="margin-top:6px;"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:15px;">🏠 我的车库收藏</strong>
+        <div class="chip-row" style="padding:0;">
+          <button class="chip active" id="gFilterOwned" onclick="setGarageView('OWNED')">已入库</button>
+          <button class="chip" id="gFilterScanned" onclick="setGarageView('SCANNED')">已扫 WAiNK</button>
+        </div>
+      </div>
+      <div id="garageStatsBanner" style="font-size:12px; color:var(--muted); margin-bottom:8px;"></div>
+      <div id="garageList" class="card-list"></div>
+    </main>
+
+    <!-- TAB 3: XHS SPOILER-FREE CLIPPER -->
+    <main id="tab-tips" class="section-pad hidden">
+      <div class="panel-box">
+        <strong style="font-size:14px;">📥 粘贴小红书零散攻略（自动折叠坐标/Bug）</strong>
+        <div style="font-size:12px; color:var(--muted); margin:4px 0 8px;">
+          直接把小红书看到的文案或问答贴进来：系统会自动保留玩法机制，并把疑似“具体刷车点/刷钱Bug/剧透”段落折叠隐藏。
+        </div>
+        <input id="tipTitleInput" class="note-input" style="margin-top:0; margin-bottom:7px;" placeholder="可选：一句话标题或小红书原帖链接" />
+        <textarea id="tipBodyInput" class="textarea-box" placeholder="粘贴小红书技巧正文，例如：偷高价值车前先戴面罩可降低警方识别；另外某某坐标车库有免费神车..."></textarea>
+        <div style="display:flex; gap:8px; margin-top:7px;">
+          <select id="tipCatSelect" class="compact-select" style="flex:1;">
+            <option value="AUTO">✨ 自动识别分类</option>
+            <option value="偷车与追踪器">🔓 偷车与追踪器</option>
+            <option value="通缉与逃脱">🚓 通缉与逃脱</option>
+            <option value="驾驶与改装">🔧 驾驶与改装</option>
+            <option value="正道经济">💵 正道经济</option>
+            <option value="操作技巧">🎮 操作技巧</option>
+          </select>
+          <button class="primary-btn" style="margin-top:0; flex:1;" onclick="addUserTip()">脱敏存入技巧箱</button>
+        </div>
+      </div>
+
+      <div class="chip-row" id="tipCatChips">
+        <button class="chip active" data-cat="ALL" onclick="setTipFilter('ALL')">全部技巧</button>
+        <button class="chip" data-cat="偷车与追踪器" onclick="setTipFilter('偷车与追踪器')">偷车与追踪器</button>
+        <button class="chip" data-cat="通缉与逃脱" onclick="setTipFilter('通缉与逃脱')">通缉与逃脱</button>
+        <button class="chip" data-cat="驾驶与改装" onclick="setTipFilter('驾驶与改装')">驾驶与改装</button>
+        <button class="chip" data-cat="正道经济" onclick="setTipFilter('正道经济')">正道经济</button>
+        <button class="chip" data-cat="操作技巧" onclick="setTipFilter('操作技巧')">操作技巧</button>
+      </div>
+
+      <div id="tipsList" class="card-list"></div>
+    </main>
+
+    <!-- Backup / Modal Simple Overlay -->
+    <div id="modalOverlay" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:60; display:flex; align-items:center; justify-content:center; padding:16px;">
+      <div id="modalContent" class="panel-box" style="width:100%; max-width:440px; margin:0; max-height:85vh; overflow-y:auto;"></div>
+    </div>
+
+    <!-- HD Image Lightbox Overlay -->
+    <div id="lightboxOverlay" class="lightbox-overlay hidden" onclick="closeLightbox(event)">
+      <div style="width:100%; max-width:520px; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span id="lbTierBadge" class="tier-badge tier-S" style="cursor:default;"></span>
+        <button class="mini-btn" style="padding:6px 12px; font-weight:700;" onclick="hideLightbox()">✕ 关闭大图</button>
+      </div>
+      <div class="lightbox-img-wrap" onclick="event.stopPropagation()">
+        <div id="lbLoading" style="position:absolute; color:var(--muted); font-size:13px;">正在加载高清原图...</div>
+        <img id="lbImg" class="lightbox-img" src="" alt="" onload="document.getElementById('lbLoading').style.display='none'" />
+      </div>
+      <div class="lightbox-caption" onclick="event.stopPropagation()">
+        <div id="lbTitle" style="font-size:16px; font-weight:700;"></div>
+        <div id="lbSub" style="font-size:12px; color:var(--muted); margin-top:4px;"></div>
+        <div style="margin-top:10px; display:flex; justify-content:center; gap:10px;">
+          <a id="lbRawLink" href="#" target="_blank" rel="noopener" class="mini-btn" style="text-decoration:none;">查看未压缩原图 ↗</a>
+          <label class="mini-btn" style="cursor:pointer;">
+            📷 换用我的实拍图
+            <input id="lbUploadInput" type="file" accept="image/*" style="display:none;" onchange="handleCustomPhotoUpload(event)" />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <footer style="text-align:center; font-size:11px; color:var(--muted); padding: 14px 16px 24px;">
+      数据与图源遵循 CC BY-SA 4.0（GTA Atlas & GTA Wiki），已剥离剧透与刷车坐标；个人存档仅保存在你的本机浏览器。
+    </footer>
+
+    <!-- Bottom Thumb Navigation -->
+    <nav class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <button class="nav-tab active" id="nav-catalog" onclick="switchTab('catalog')">
+          <span class="nav-ico">🚘</span>
+          <span>慧眼图鉴</span>
+        </button>
+        <button class="nav-tab" id="nav-garage" onclick="switchTab('garage')">
+          <span class="nav-ico">⚖️</span>
+          <span>车库对比<span id="cmpBadge" class="badge-dot hidden">0</span></span>
+        </button>
+        <button class="nav-tab" id="nav-tips" onclick="switchTab('tips')">
+          <span class="nav-ico">📒</span>
+          <span>技巧收纳</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script src="./vehicles-data.js"></script>
+  <script>
+    const STORAGE_KEY = "gta6_companion_state_v1";
+
+    const DEFAULT_TIPS = [
+      {
+        id: "seed-1",
+        title: "快速唤出 WAiNK 扫车快捷键",
+        cat: "操作技巧",
+        cleanText: "不用每次点开手机翻桌面：步行朝向车辆时，长按十字键「上」唤出 WAiNK，再按住 R1 / RB 即可直接扫描车况、安防警报与追踪器等级。扫满任意 200 款基础车即可推进 100% 收集。",
+        maskedText: "",
+        createdAt: "预置机制"
+      },
+      {
+        id: "seed-2",
+        title: "追踪器三档规则（避免前期白忙活）",
+        cat: "偷车与追踪器",
+        cleanText: "1）无追踪器：前期最友好，可直接开回安全屋车库或拿去销赃；\n2）标准追踪器：限制进改装店，需先花登记费洗白登记后才能改装入库；\n3）高级追踪器：车速过慢或停留会持续向警方发送定位，前期未解锁高级工具（如钥匙克隆/后期登记权限）前不建议强留。",
+        maskedText: "",
+        createdAt: "预置机制"
+      },
+      {
+        id: "seed-3",
+        title: "偷车戴面罩 + 后备箱常备换装降通缉",
+        cat: "通缉与逃脱",
+        cleanText: "GTA 6 警方有服装与特征视觉记忆：动手偷车前先戴上面罩可降低识别速度；自己常用座驾的后备箱里常备一套替换衣服，脱离视线后换装能大幅加快消星。",
+        maskedText: "",
+        createdAt: "预置机制"
+      },
+      {
+        id: "seed-4",
+        title: "现金随手存 ATM，减少被抓/倒地按比例扣钱",
+        cat: "正道经济",
+        cleanText: "身上别揣大量流动现金逛街，跑完正经差事或销赃拿到大额现金后，顺路用 ATM 或手机存进账户，能避免意外被捕或重伤时按比例损失现金。",
+        maskedText: "",
+        createdAt: "预置机制"
+      }
+    ];
+
+    let state = {
+      scanned: {},      // id -> true
+      owned: {},        // id -> { garage: "", note: "" }
+      compare: [],      // [id1, id2, id3]
+      overrides: {},    // id -> { tier: "S", tracker: "无追踪器", customImg: "data:..." }
+      customCars: [],   // user added vehicles
+      peekPrice: {},    // id -> bool (ephemeral toggle)
+      tips: DEFAULT_TIPS
+    };
+    let activeLightboxCarId = null;
+
+    let currentTierFilter = "ALL";
+    let currentTipFilter = "ALL";
+    let currentGarageView = "OWNED";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = Object.assign({}, state, parsed);
+          if (!state.tips || !state.tips.length) state.tips = DEFAULT_TIPS;
+        }
+      } catch (e) {
+        console.warn("Load state failed:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          scanned: state.scanned,
+          owned: state.owned,
+          compare: state.compare,
+          overrides: state.overrides,
+          customCars: state.customCars,
+          tips: state.tips
+        }));
+      } catch (e) {}
+      updateHeaderCounters();
+    }
+
+    function allVehicles() {
+      const base = (window.GTA6_VEHICLES || []).concat(state.customCars || []);
+      return base.map(v => {
+        const ov = state.overrides[v.id] || {};
+        const tier = ov.tier || v.tier;
+        const unitMap = { "S": "$$$$", "A": "$$$", "B": "$$", "C": "$", "?": "待测" };
+        return Object.assign({}, v, {
+          tier: tier,
+          unit: unitMap[tier] || v.unit,
+          trackerHint: ov.tracker || v.trackerHint,
+          thumb: ov.customImg || v.thumb || "",
+          hd: ov.customImg || v.hd || v.thumb || ""
+        });
+      });
+    }
+
+    function populateClasses() {
+      const sel = document.getElementById("classSelect");
+      const map = {};
+      allVehicles().forEach(v => {
+        map[v.cls] = { zh: v.clsZh, count: (map[v.cls] ? map[v.cls].count : 0) + 1 };
+      });
+      Object.keys(map).sort((a, b) => map[b].count - map[a].count).forEach(cls => {
+        const opt = document.createElement("option");
+        opt.value = cls;
+        opt.textContent = `${map[cls].zh} (${map[cls].count})`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function updateHeaderCounters() {
+      const sc = Object.keys(state.scanned).length;
+      const ow = Object.keys(state.owned).length;
+      document.getElementById("scanCountTxt").textContent = sc;
+      document.getElementById("scanBarFill").style.width = Math.min(100, Math.round((sc / 200) * 100)) + "%";
+      document.getElementById("garageCountTxt").textContent = ow;
+
+      const badge = document.getElementById("cmpBadge");
+      if (state.compare.length > 0) {
+        badge.textContent = state.compare.length;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function setTierFilter(t) {
+      currentTierFilter = t;
+      document.querySelectorAll("#tierChips .chip").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tier === t);
+      });
+      renderCatalog();
+    }
+
+    function renderVehicleCard(v, inGarageTab) {
+      const isScanned = !!state.scanned[v.id];
+      const ownData = state.owned[v.id];
+      const isOwned = !!ownData;
+      const isCmp = state.compare.includes(v.id);
+      const tierCls = v.tier === "?" ? "tier-Q" : ("tier-" + v.tier);
+      const tierLabel = v.tier === "?" ? "待测 · 点此标档" : `${v.tier}档 · ${v.unit}`;
+
+      let statsHtml = "";
+      if (v.hasStats) {
+        const diff = (v.clsAvg && v.stats.overall) ? (v.stats.overall - v.clsAvg).toFixed(1) : null;
+        const diffTxt = diff !== null ? (diff >= 0 ? `同级 +${diff}` : `同级 ${diff}`) : "";
+        const items = [
+          ["速度", v.stats.speed],
+          ["加速", v.stats.accel],
+          ["操控", v.stats.handling],
+          ["越野", v.stats.offroad],
+          ["坚固", v.stats.strength]
+        ];
+        statsHtml = `
+          <div class="stats-grid">
+            ${items.map(([lbl, val]) => `
+              <div class="stat-cell">
+                <div class="stat-lbl">${lbl}</div>
+                <div class="stat-val">${val !== null && val !== undefined ? val : "-"}</div>
+                <div class="stat-bar"><div class="stat-fill" style="width:${Math.min(100, (val || 0) * 10)}%"></div></div>
+              </div>
+            `).join("")}
+          </div>
+          <div class="info-row">
+            <span class="tracker-tag" onclick="cycleTracker('${v.id}')" title="点击切换你在游戏里扫到的实际追踪器">📡 ${escapeHtml(v.trackerHint)} ✎</span>
+            <span>综合 <strong>${v.stats.overall}</strong> ${diffTxt ? `(${diffTxt})` : ""}</span>
+          </div>
+        `;
+      } else {
+        statsHtml = `
+          <div class="info-row">
+            <span class="tracker-tag" onclick="cycleTracker('${v.id}')">📡 ${escapeHtml(v.trackerHint)} ✎</span>
+            <span>社区属性待补全</span>
+          </div>
+        `;
+      }
+
+      let priceHtml = "";
+      if (v.sell || v.reg) {
+        if (state.peekPrice[v.id]) {
+          const netHint = (v.sell && v.reg) ? `（销赃拿回 ~$${v.sell.toLocaleString()} / 洗白登记费 ~$${v.reg.toLocaleString()}）` :
+                          (v.sell ? `（销赃约 ~$${v.sell.toLocaleString()}）` : `（登记约 ~$${v.reg.toLocaleString()}）`);
+          priceHtml = `<div style="margin-top:6px; font-size:12px; color:#93c5fd;" onclick="togglePeekPrice('${v.id}')">💰 ${netHint} <span style="color:var(--muted)">[收起]</span></div>`;
+        } else {
+          priceHtml = `<div style="margin-top:6px;"><span class="price-peek" onclick="togglePeekPrice('${v.id}')">点此展开具体估值参考（默认隐藏保新鲜感）</span></div>`;
+        }
+      }
+
+      let garageNotesHtml = "";
+      if (isOwned && inGarageTab) {
+        garageNotesHtml = `
+          <div style="margin-top:9px; display:grid; grid-template-columns: 1fr 1.4fr; gap:6px;">
+            <input class="note-input" style="margin:0;" placeholder="停放车库（如：港站车库）" value="${escapeHtml(ownData.garage || "")}" onchange="updateGarageNote('${v.id}', 'garage', this.value)" />
+            <input class="note-input" style="margin:0;" placeholder="手感/改装备注..." value="${escapeHtml(ownData.note || "")}" onchange="updateGarageNote('${v.id}', 'note', this.value)" />
+          </div>
+        `;
+      } else if (isOwned && (ownData.garage || ownData.note)) {
+        garageNotesHtml = `<div style="margin-top:6px; font-size:12px; color:#6ee7b7;">🏠 ${escapeHtml(ownData.garage || "已入库")} ${ownData.note ? "· " + escapeHtml(ownData.note) : ""}</div>`;
+      }
+
+      const makeTxt = [v.makeZh || v.make, v.clsZh, v.seats ? `${v.seats}座` : ""].filter(Boolean).join(" · ");
+      const realTxt = v.real ? `原型：${v.real}${v.realZh ? ` (${v.realZh})` : ""}` : "";
+
+      const thumbHtml = v.thumb
+        ? `<div class="vthumb-wrap" onclick="openLightbox('${v.id}')" title="点击查看高清大图">
+             <img class="vthumb-img" src="${escapeHtml(v.thumb)}" alt="${escapeHtml(v.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.innerHTML='<span class=vthumb-empty>暂无图<br>点此传图</span>'" />
+             <span class="vthumb-zoom">🔍 高清</span>
+           </div>`
+        : `<div class="vthumb-wrap" onclick="openLightbox('${v.id}')">
+             <span class="vthumb-empty">📷 暂无图<br>点此补图</span>
+           </div>`;
+
+      return `
+        <article class="vcard ${isOwned ? "owned" : ""}">
+          <div class="vcard-head">
+            <div style="display:flex; gap:10px; align-items:flex-start; min-width:0; flex:1;">
+              ${thumbHtml}
+              <div style="min-width:0; flex:1;">
+                <h3 class="vtitle">${escapeHtml(v.name)}</h3>
+                <div class="vmeta">${escapeHtml(makeTxt)}</div>
+                ${realTxt ? `<div class="vreal">${escapeHtml(realTxt)}</div>` : ""}
+              </div>
+            </div>
+            <div class="tier-badge ${tierCls}" onclick="cycleTier('${v.id}')" title="点击可按你游戏内实测修正价值档位">
+              ${tierLabel}
+            </div>
+          </div>
+          ${statsHtml}
+          ${priceHtml}
+          ${garageNotesHtml}
+          <div class="action-row">
+            <button class="act-btn ${isScanned ? "on-scan" : ""}" onclick="toggleScanned('${v.id}')">
+              ${isScanned ? "✓ 已扫 WAiNK" : "📡 记已扫"}
+            </button>
+            <button class="act-btn ${isOwned ? "on-own" : ""}" onclick="toggleOwned('${v.id}')">
+              ${isOwned ? "🏠 已在车库" : "+ 入车库"}
+            </button>
+            <button class="act-btn ${isCmp ? "on-cmp" : ""}" onclick="toggleCompare('${v.id}')">
+              ${isCmp ? "⚖️ 对比中" : "⚖️ 对比"}
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCatalog() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const cls = document.getElementById("classSelect").value;
+      const scope = document.getElementById("scopeSelect").value;
+      const sortBy = document.getElementById("sortSelect").value;
+
+      let list = allVehicles().filter(v => {
+        if (scope === "RATED" && !q && !v.hasStats && v.tier === "?") return false;
+        if (cls !== "ALL" && v.cls !== cls) return false;
+        if (currentTierFilter === "UNSCANNED") {
+          if (state.scanned[v.id]) return false;
+        } else if (currentTierFilter !== "ALL") {
+          if (v.tier !== currentTierFilter) return false;
+        }
+        if (q) {
+          const hay = [v.name, v.make, v.makeZh, v.clsZh, v.real, v.realZh].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tRank = { "S": 0, "A": 1, "B": 2, "C": 3, "?": 4 };
+      list.sort((a, b) => {
+        if (sortBy === "tier") {
+          const d = (tRank[a.tier] ?? 9) - (tRank[b.tier] ?? 9);
+          if (d !== 0) return d;
+          return (b.stats.overall || 0) - (a.stats.overall || 0);
+        } else if (sortBy === "overall") {
+          return (b.stats.overall || -1) - (a.stats.overall || -1);
+        } else if (sortBy === "speed") {
+          return (b.stats.speed || -1) - (a.stats.speed || -1);
+        } else if (sortBy === "handling") {
+          return (b.stats.handling || -1) - (a.stats.handling || -1);
+        } else if (sortBy === "strength") {
+          return (b.stats.strength || -1) - (a.stats.strength || -1);
+        }
+        return 0;
+      });
+
+      document.getElementById("catalogSummary").textContent =
+        `当前筛出 ${list.length} 款街头载具（点右上角档位徽章或追踪器标签可随手修正你的游戏内实测值）`;
+
+      const shown = list.slice(0, 80);
+      document.getElementById("catalogList").innerHTML = shown.length
+        ? shown.map(v => renderVehicleCard(v, false)).join("") +
+          (list.length > 80 ? `<div style="text-align:center; color:var(--muted); font-size:12px; padding:10px;">为保证手机流畅已显示前 80 款，输入关键词可精准定位其余 ${list.length - 80} 款</div>` : "")
+        : `<div class="panel-box" style="text-align:center; color:var(--muted);">未搜到匹配车型，试试切到「全部街头载具 (324)」或点右上角「+ 补录新车」</div>`;
+    }
+
+    function toggleScanned(id) {
+      if (state.scanned[id]) delete state.scanned[id];
+      else state.scanned[id] = true;
+      saveState();
+      refreshActiveViews();
+    }
+
+    function toggleOwned(id) {
+      if (state.owned[id]) {
+        delete state.owned[id];
+      } else {
+        state.owned[id] = { garage: "", note: "" };
+        state.scanned[id] = true; // Owning implies scanned/known
+      }
+      saveState();
+      refreshActiveViews();
+    }
+
+    function updateGarageNote(id, field, val) {
+      if (!state.owned[id]) return;
+      state.owned[id][field] = val;
+      saveState();
+    }
+
+    function toggleCompare(id) {
+      const idx = state.compare.indexOf(id);
+      if (idx >= 0) {
+        state.compare.splice(idx, 1);
+      } else {
+        if (state.compare.length >= 3) state.compare.shift();
+        state.compare.push(id);
+      }
+      saveState();
+      refreshActiveViews();
+    }
+
+    function clearCompare() {
+      state.compare = [];
+      saveState();
+      refreshActiveViews();
+    }
+
+    function cycleTier(id) {
+      const order = ["S", "A", "B", "C", "?"];
+      const v = allVehicles().find(x => x.id === id);
+      if (!v) return;
+      const next = order[(order.indexOf(v.tier) + 1) % order.length];
+      state.overrides[id] = Object.assign({}, state.overrides[id], { tier: next });
+      saveState();
+      refreshActiveViews();
+    }
+
+    function cycleTracker(id) {
+      const opts = ["无追踪器（可直存/销赃）", "标准追踪器（需登记后改车）", "高级追踪器（低速报警/需工具）", "特殊载具（禁普通登记）"];
+      const v = allVehicles().find(x => x.id === id);
+      if (!v) return;
+      const curIdx = opts.indexOf(v.trackerHint);
+      const next = opts[(curIdx + 1) % opts.length];
+      state.overrides[id] = Object.assign({}, state.overrides[id], { tracker: next });
+      saveState();
+      refreshActiveViews();
+    }
+
+    function togglePeekPrice(id) {
+      state.peekPrice[id] = !state.peekPrice[id];
+      refreshActiveViews();
+    }
+
+    function setGarageView(mode) {
+      currentGarageView = mode;
+      document.getElementById("gFilterOwned").classList.toggle("active", mode === "OWNED");
+      document.getElementById("gFilterScanned").classList.toggle("active", mode === "SCANNED");
+      renderGarage();
+    }
+
+    function renderGarage() {
+      const map = {};
+      allVehicles().forEach(v => map[v.id] = v);
+
+      // Compare table
+      const cmpCars = state.compare.map(id => map[id]).filter(Boolean);
+      const cmpEl = document.getElementById("compareContainer");
+      if (cmpCars.length === 0) {
+        cmpEl.innerHTML = `<div style="font-size:12px; color:var(--muted);">在图鉴或车库里点「⚖️ 对比」（最多 3 台），即可并排比较路边新车与你现有座驾的差距。</div>`;
+      } else {
+        const rows = [
+          ["外观", c => c.thumb ? `<img src="${escapeHtml(c.thumb)}" onclick="openLightbox('${c.id}')" referrerpolicy="no-referrer" style="width:76px;height:48px;object-fit:cover;border-radius:6px;cursor:zoom-in;display:inline-block;" />` : "-", "raw"],
+          ["价值单位", c => `${c.tier}档 (${c.unit})`, null],
+          ["车型类别", c => c.clsZh, null],
+          ["综合评分", c => c.stats.overall, "max"],
+          ["速度", c => c.stats.speed, "max"],
+          ["加速", c => c.stats.accel, "max"],
+          ["操控", c => c.stats.handling, "max"],
+          ["越野", c => c.stats.offroad, "max"],
+          ["坚固", c => c.stats.strength, "max"],
+          ["追踪器", c => (c.trackerHint || "").split("（")[0], null]
+        ];
+        cmpEl.innerHTML = `
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th>维度</th>
+                ${cmpCars.map(c => `<th>${escapeHtml(c.name)}<br><span style="font-weight:400;color:var(--muted);cursor:pointer;" onclick="toggleCompare('${c.id}')">[移除]</span></th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(([label, getter, mode]) => {
+                const vals = cmpCars.map(getter);
+                const nums = vals.filter(x => typeof x === "number");
+                const best = (mode === "max" && nums.length > 1) ? Math.max(...nums) : null;
+                return `<tr>
+                  <td>${label}</td>
+                  ${vals.map(val => `<td class="${(best !== null && val === best) ? "best-cell" : ""}">${mode === "raw" ? val : (val !== null && val !== undefined ? escapeHtml(String(val)) : "-")}</td>`).join("")}
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      // Garage list
+      const targetIds = currentGarageView === "OWNED" ? Object.keys(state.owned) : Object.keys(state.scanned);
+      const cars = targetIds.map(id => map[id]).filter(Boolean);
+      const tierCounts = { S: 0, A: 0, B: 0, C: 0 };
+      Object.keys(state.owned).forEach(id => {
+        const c = map[id];
+        if (c && tierCounts[c.tier] !== undefined) tierCounts[c.tier]++;
+      });
+      document.getElementById("garageStatsBanner").textContent =
+        `车库阵容构成：S档($$$$) ${tierCounts.S} 台 · A档($$$) ${tierCounts.A} 台 · B档($$) ${tierCounts.B} 台 · C档($) ${tierCounts.C} 台`;
+
+      document.getElementById("garageList").innerHTML = cars.length
+        ? cars.map(v => renderVehicleCard(v, true)).join("")
+        : `<div class="panel-box" style="text-align:center; color:var(--muted);">${currentGarageView === "OWNED" ? "车库还是空的，去「慧眼图鉴」把你拥有的车点「+ 入车库」吧！" : "还没有标记过 WAiNK 扫描记录。"}</div>`;
+    }
+
+    // --- XHS Spoiler-Free Filter Engine ---
+    const SPOILER_PATTERNS = /坐标|刷新点|固定刷新|固定位置|白嫖点|必刷位置|地图左上|地图右下|地图右上|地图左下|密码是|车库密码|无限刷钱|复制bug|复制载具|金钱翻倍|卡bug|glitch|结局|大结局|死掉|背叛|最后一关/i;
+
+    function autoDetectTipCat(text) {
+      if (/追踪器|WAiNK|扫车|偷车|销赃|登记|洗车行|钥匙克隆/i.test(text)) return "偷车与追踪器";
+      if (/通缉|警察|消星|面罩|换装|后备箱/i.test(text)) return "通缉与逃脱";
+      if (/改装|漂移|氮气|绞盘|手感|轮胎|加油/i.test(text)) return "驾驶与改装";
+      if (/赚钱|ATM|存款|银行|卖车/i.test(text)) return "正道经济";
+      return "操作技巧";
+    }
+
+    function splitSpoilerSentences(raw) {
+      const parts = raw.split(/(?<=[。！？!?\n；;])/);
+      const clean = [];
+      const masked = [];
+      parts.forEach(p => {
+        const s = p.trim();
+        if (!s) return;
+        if (SPOILER_PATTERNS.test(s)) masked.push(s);
+        else clean.push(s);
+      });
+      return {
+        cleanText: clean.length ? clean.join("\n") : "（该笔记全文均涉及具体坐标/刷钱Bug/剧透词，已整体转入下方折叠保护区）",
+        maskedText: masked.join("\n")
+      };
+    }
+
+    function addUserTip() {
+      const bodyEl = document.getElementById("tipBodyInput");
+      const titleEl = document.getElementById("tipTitleInput");
+      const catEl = document.getElementById("tipCatSelect");
+      const raw = (bodyEl.value || "").trim();
+      if (!raw) return;
+
+      const cat = catEl.value === "AUTO" ? autoDetectTipCat(raw) : catEl.value;
+      const { cleanText, maskedText } = splitSpoilerSentences(raw);
+      const title = (titleEl.value || "").trim() || cleanText.slice(0, 22).replace(/\n/g, " ") + "...";
+
+      state.tips.unshift({
+        id: "tip-" + Date.now(),
+        title,
+        cat,
+        cleanText,
+        maskedText,
+        createdAt: new Date().toLocaleDateString("zh-CN")
+      });
+      bodyEl.value = "";
+      titleEl.value = "";
+      saveState();
+      renderTips();
+    }
+
+    function deleteTip(id) {
+      state.tips = state.tips.filter(t => t.id !== id);
+      saveState();
+      renderTips();
+    }
+
+    function setTipFilter(cat) {
+      currentTipFilter = cat;
+      document.querySelectorAll("#tipCatChips .chip").forEach(b => {
+        b.classList.toggle("active", b.dataset.cat === cat);
+      });
+      renderTips();
+    }
+
+    function renderTips() {
+      const list = state.tips.filter(t => currentTipFilter === "ALL" || t.cat === currentTipFilter);
+      document.getElementById("tipsList").innerHTML = list.map(t => `
+        <article class="vcard">
+          <div class="vcard-head">
+            <div>
+              <span class="chip active" style="padding:2px 8px; font-size:11px;">${escapeHtml(t.cat)}</span>
+              <h3 class="vtitle" style="margin-top:6px;">${escapeHtml(t.title)}</h3>
+            </div>
+            <button class="mini-btn" style="padding:3px 7px; color:var(--muted);" onclick="deleteTip('${t.id}')">删除</button>
+          </div>
+          <div style="margin-top:8px; font-size:13px; white-space:pre-line; color:#e2e8f0;">${escapeHtml(t.cleanText)}</div>
+          ${t.maskedText ? `
+            <details class="spoiler-box">
+              <summary>⚠️ 已自动折叠疑似「具体坐标 / 逃课Bug / 剧透」段落（点此展开）</summary>
+              <div style="margin-top:6px; white-space:pre-line; color:#cbd5e1;">${escapeHtml(t.maskedText)}</div>
+            </details>
+          ` : ""}
+          <div style="margin-top:8px; font-size:11px; color:var(--muted);">收录时间：${escapeHtml(t.createdAt || "")}</div>
+        </article>
+      `).join("");
+    }
+
+    function switchTab(tab) {
+      ["catalog", "garage", "tips"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+      });
+      refreshActiveViews();
+    }
+
+    function refreshActiveViews() {
+      if (!document.getElementById("tab-catalog").classList.contains("hidden")) renderCatalog();
+      if (!document.getElementById("tab-garage").classList.contains("hidden")) renderGarage();
+      if (!document.getElementById("tab-tips").classList.contains("hidden")) renderTips();
+    }
+
+    // --- Modals: Add Custom Vehicle & JSON Backup ---
+    function closeModal() {
+      document.getElementById("modalOverlay").classList.add("hidden");
+    }
+
+    function openAddVehicleModal() {
+      const box = document.getElementById("modalContent");
+      box.innerHTML = `
+        <strong style="font-size:15px;">+ 补录路上遇到的新车</strong>
+        <input id="newCarName" class="note-input" placeholder="车名（如：Pegassi Torero）" />
+        <input id="newCarReal" class="note-input" placeholder="可选：现实原型或外观特征（如：复古兰博基尼）" />
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <select id="newCarCls" class="compact-select" style="flex:1;">
+            <option value="sports">跑车</option>
+            <option value="super">超级跑车</option>
+            <option value="muscle">肌肉车</option>
+            <option value="suv">SUV</option>
+            <option value="off-road">越野车</option>
+            <option value="sedan">轿车</option>
+            <option value="motorcycle">摩托车</option>
+          </select>
+          <select id="newCarTier" class="compact-select" style="flex:1;">
+            <option value="S">S档 · $$$$</option>
+            <option value="A">A档 · $$$</option>
+            <option value="B">B档 · $$</option>
+            <option value="C">C档 · $</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button class="mini-btn" style="flex:1; padding:9px;" onclick="closeModal()">取消</button>
+          <button class="primary-btn" style="flex:1; margin:0;" onclick="confirmAddCar()">保存并记入已扫</button>
+        </div>
+      `;
+      document.getElementById("modalOverlay").classList.remove("hidden");
+    }
+
+    function confirmAddCar() {
+      const name = (document.getElementById("newCarName").value || "").trim();
+      if (!name) return;
+      const real = (document.getElementById("newCarReal").value || "").trim();
+      const clsSel = document.getElementById("newCarCls");
+      const cls = clsSel.value;
+      const clsZh = clsSel.options[clsSel.selectedIndex].text;
+      const tier = document.getElementById("newCarTier").value;
+      const id = "custom-" + Date.now();
+      state.customCars.unshift({
+        id, name, make: "自建收录", makeZh: "自建收录", cls, clsZh,
+        real, realZh: "", seats: null, hasStats: false,
+        stats: { speed: null, accel: null, handling: null, offroad: null, strength: null, overall: null },
+        tier, unit: { S: "$$$$", A: "$$$", B: "$$", C: "$" }[tier],
+        sell: null, reg: null, trackerHint: "自建录入（点击可标追踪器）"
+      });
+      state.scanned[id] = true;
+      saveState();
+      closeModal();
+      refreshActiveViews();
+    }
+
+    function openBackupModal() {
+      const jsonStr = JSON.stringify({
+        scanned: state.scanned,
+        owned: state.owned,
+        overrides: state.overrides,
+        customCars: state.customCars,
+        tips: state.tips
+      });
+      const box = document.getElementById("modalContent");
+      box.innerHTML = `
+        <strong style="font-size:15px;">💾 存档备份与跨设备迁移</strong>
+        <div style="font-size:12px; color:var(--muted); margin:6px 0;">
+          复制下方存档码发到微信/备忘录，即可在手机或电脑另一端粘贴恢复，不怕浏览器清缓存。
+        </div>
+        <textarea id="backupJsonArea" class="textarea-box" style="min-height:110px; font-family:monospace; font-size:11px;">${escapeHtml(jsonStr)}</textarea>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="mini-btn" style="flex:1; padding:9px;" onclick="copyBackupText()">复制存档码</button>
+          <button class="primary-btn" style="flex:1; margin:0;" onclick="importBackupText()">用框内数据恢复</button>
+        </div>
+        <button class="mini-btn" style="width:100%; margin-top:8px; padding:8px;" onclick="closeModal()">关闭</button>
+      `;
+      document.getElementById("modalOverlay").classList.remove("hidden");
+    }
+
+    function copyBackupText() {
+      const el = document.getElementById("backupJsonArea");
+      el.select();
+      navigator.clipboard && navigator.clipboard.writeText(el.value);
+      alert("已复制存档码！");
+    }
+
+    function importBackupText() {
+      try {
+        const parsed = JSON.parse(document.getElementById("backupJsonArea").value);
+        state = Object.assign({}, state, parsed);
+        saveState();
+        closeModal();
+        refreshActiveViews();
+        alert("存档已成功恢复！");
+      } catch (e) {
+        alert("存档格式有误，请检查是否复制完整。");
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    // --- HD Lightbox & Custom Mobile Photo ---
+    function openLightbox(id) {
+      const v = allVehicles().find(x => x.id === id);
+      if (!v) return;
+      activeLightboxCarId = id;
+      const overlay = document.getElementById("lightboxOverlay");
+      const img = document.getElementById("lbImg");
+      const loading = document.getElementById("lbLoading");
+      const rawLink = document.getElementById("lbRawLink");
+      const badge = document.getElementById("lbTierBadge");
+
+      badge.className = "tier-badge " + (v.tier === "?" ? "tier-Q" : ("tier-" + v.tier));
+      badge.textContent = v.tier === "?" ? "待测" : `${v.tier}档 · ${v.unit}`;
+      document.getElementById("lbTitle").textContent = v.name;
+      document.getElementById("lbSub").textContent = [
+        v.makeZh || v.make,
+        v.clsZh,
+        v.real ? `现实原型：${v.real}${v.realZh ? " (" + v.realZh + ")" : ""}` : ""
+      ].filter(Boolean).join(" · ");
+
+      if (v.hd) {
+        loading.style.display = "block";
+        loading.textContent = "正在加载高清原图...";
+        img.style.display = "block";
+        img.referrerPolicy = "no-referrer";
+        img.src = v.hd;
+        rawLink.href = v.hd;
+        rawLink.style.display = "inline-block";
+      } else {
+        img.style.display = "none";
+        img.src = "";
+        loading.style.display = "block";
+        loading.textContent = "该车型暂无公共图源，可点击下方按钮用手机拍照或相册补图";
+        rawLink.style.display = "none";
+      }
+      overlay.classList.remove("hidden");
+    }
+
+    function hideLightbox() {
+      document.getElementById("lightboxOverlay").classList.add("hidden");
+      document.getElementById("lbImg").src = "";
+    }
+
+    function closeLightbox(e) {
+      if (e.target.id === "lightboxOverlay") hideLightbox();
+    }
+
+    function handleCustomPhotoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !activeLightboxCarId) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const tmpImg = new Image();
+        tmpImg.onload = function() {
+          const maxW = 960;
+          const scale = tmpImg.width > maxW ? (maxW / tmpImg.width) : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(tmpImg.width * scale);
+          canvas.height = Math.round(tmpImg.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(tmpImg, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          state.overrides[activeLightboxCarId] = Object.assign({}, state.overrides[activeLightboxCarId], { customImg: dataUrl });
+          saveState();
+          openLightbox(activeLightboxCarId);
+          refreshActiveViews();
+        };
+        tmpImg.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Init
+    loadState();
+    populateClasses();
+    updateHeaderCounters();
+    renderCatalog();
+  </script>
+</body>
+</html>
